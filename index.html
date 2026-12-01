@@ -11,6 +11,7 @@
     var enteringDetails=params.get('from_quiz')==='1' || params.get('view')==='details' || !!window.location.hash;
     if(!enteringDetails){
       var next=new URL('quiz.html',window.location.href);
+      next.search=window.location.search;
       next.searchParams.set('start','1');
       next.hash='';
       window.location.replace(next.href);
@@ -3014,5 +3015,6 @@ refresh();setInterval(()=>{if(!busy)refresh()},120000);
 
 </script>
 
+<script src="camp-traffic.js" data-endpoint="https://script.google.com/macros/s/AKfycbzQ3t-2gBDw4DbXtLt2OEB4kLtCL2yc5tjpCf3jMze7tl1hNodASZzkAYfQHrkXNIl1/exec"></script>
 </body>
 </html>
