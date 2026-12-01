@@ -5,6 +5,13 @@ function setupCampTraffic() {
   PropertiesService.getScriptProperties().setProperty('campTrafficSheetId', sheet.getId());
 }
 
+// 在既有 doGet(e) 的第一行加入：
+// if (e && e.parameter && e.parameter.action === 'campTrafficReady1226') return campTrafficReady1226();
+function campTrafficReady1226() {
+  const enabled = !!PropertiesService.getScriptProperties().getProperty('campTrafficSheetId');
+  return ContentService.createTextOutput('window.campTrafficReady1226('+enabled+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
 // 在既有 doPost(e) 的第一行加入：
 // if (e && e.parameter && e.parameter.action === 'campTraffic1226') return saveCampTraffic(e);
 function saveCampTraffic(e) {
