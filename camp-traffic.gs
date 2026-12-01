@@ -18,7 +18,7 @@ function saveCampTraffic(e) {
   const p = e.parameter;
   const reply = value => ContentService.createTextOutput(value);
   const types = ['page_view','registration_click','form_start'];
-  const pages = ['https://socialimpactlab0.github.io/1122-camp/','https://socialimpactlab0.github.io/1122-camp/index.html','https://socialimpactlab0.github.io/1122-camp/quiz.html'];
+  const pages = ['https://socialimpactlab0.github.io/1122-camp/','https://socialimpactlab0.github.io/1122-camp/index.html','https://socialimpactlab0.github.io/1122-camp/quiz.html','https://socialimpactlab0.github.io/1122-camp/ad.html'];
   const validId = value => /^[a-z0-9-]{8,90}$/i.test(value || '');
   if (!types.includes(p.event) || !pages.includes(p.page) ||
       !validId(p.visitor) || !validId(p.session) || !validId(p.id)) return reply('invalid');

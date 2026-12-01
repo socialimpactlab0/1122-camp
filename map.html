@@ -907,8 +907,9 @@
       return path + (s ? '?' + s : '') + hash;
     } catch (e) { return url; }
   }
-  var REGISTER_URL = withParams(CONFIG.registerUrl, { from: 'map' });
-  var HOME_URL = withParams('index.html', null, ['from']);
+  var adEdition = new URLSearchParams(location.search).get('edition') === 'ad';
+  var REGISTER_URL = withParams(adEdition ? 'ad.html#signup' : CONFIG.registerUrl, { from: 'map' });
+  var HOME_URL = withParams(adEdition ? 'ad.html' : 'index.html', {view:'details'}, ['from']);
   function ctaBtn(label) { return '<a class="btn" href="' + esc(REGISTER_URL) + '">' + label + '</a>'; }
 
   function renderPanel(st) {

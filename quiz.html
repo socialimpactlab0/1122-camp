@@ -267,7 +267,10 @@
         try{if(typeof window.fbq==='function')window.fbq('trackCustom',name)}catch(_){}
       }
       function eventUrl(hash){
-        const url=new URL('./',window.location.href);
+        const adEdition = query.get('edition') === 'ad' ||
+          (query.get('utm_source') === 'facebook' && query.get('utm_medium') === 'paid_social');
+        const url=new URL(adEdition ? 'ad.html' : './',window.location.href);
+        if(adEdition) url.searchParams.set('edition','ad');
         ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad'].forEach(k=>{
           const v=query.get(k)||get(localStorage,'camp1226_'+k);
           if(v)url.searchParams.set(k,v);
