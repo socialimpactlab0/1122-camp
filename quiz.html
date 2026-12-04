@@ -204,7 +204,33 @@
       'use strict';
       // 12/26 三題答案寫入獨立 Sheet，報名後可依匿名識別碼連結。
       const GAS_WEB_APP_URL='https://script.google.com/macros/s/AKfycbzQ3t-2gBDw4DbXtLt2OEB4kLtCL2yc5tjpCf3jMze7tl1hNodASZzkAYfQHrkXNIl1/exec';
-      const questions=[
+      const familyWarmup = new URLSearchParams(location.search).get('edition') === 'family';
+      const questions = familyWarmup ? [
+  {
+    "title": "孩子說「我自己來！」，你想陪他先試哪件事？",
+    "options": [
+      "準備明天的書包",
+      "記得收好玩具",
+      "照約定結束遊戲"
+    ]
+  },
+  {
+    "title": "一起看影片時，你最想問他什麼？",
+    "options": [
+      "你發現了什麼？",
+      "你會怎麼選？",
+      "哪一段讓你想再試一次？"
+    ]
+  },
+  {
+    "title": "你想用哪種方式幫孩子加油？",
+    "options": [
+      "和他擊個掌",
+      "陪他一起練一次",
+      "聽他說今天的發現"
+    ]
+  }
+] : [
         {title:'孩子目前最讓您煩惱的是什麼？',options:['經常捨不得放下手機或平板','寫功課容易拖延，常需要提醒','想培養更主動的生活與學習習慣']},
         {title:'當孩子不願意配合時，您通常怎麼做？',options:['多提醒幾次，希望孩子快點行動','先約定時間或規則，再一起執行','試著聽孩子的想法，再討論怎麼做']},
         {title:'您最希望孩子逐漸學會哪一種能力？',options:['適時放下螢幕，管理自己的時間','遇到事情能保持專注與堅持','懂得思考、判斷並做出好選擇']}
@@ -239,8 +265,9 @@
       }
       const visitorId=ensureId(localStorage,'camp1226_visitor_id');
       const sessionId=ensureId(sessionStorage,'camp1226_session_id');
-      let quizId=ensureId(localStorage,'camp1226_last_quiz_id');
-      const rawAnswers=get(localStorage,'camp1226_quiz_answers');
+      const quizKey = suffix => (familyWarmup ? 'family_warmup_' : 'camp1226_') + suffix;
+      let quizId=ensureId(localStorage,quizKey('last_quiz_id'));
+      const rawAnswers=get(localStorage,quizKey('quiz_answers'));
       try {
         const saved=rawAnswers?JSON.parse(rawAnswers):[];
         if(Array.isArray(saved)&&saved.length<=3&&saved.every(x=>[0,1,2].includes(x)))answers=saved;
@@ -248,10 +275,10 @@
       // 從原報名網址進入時從第 1 題開始；重新整理保留尚未答完的進度。
       if(!afterSignup && (query.get('start')==='1' || answers.length===3)){
         answers=[];quizId=uuid();
-        set(localStorage,'camp1226_last_quiz_id',quizId);
-        remove(localStorage,'camp1226_quiz_answers');
-        remove(localStorage,'camp1226_quiz_saved');
-        remove(localStorage,'camp1226_quiz_sheet_saved');
+        set(localStorage,quizKey('last_quiz_id'),quizId);
+        remove(localStorage,quizKey('quiz_answers'));
+        remove(localStorage,quizKey('quiz_saved'));
+        remove(localStorage,quizKey('quiz_sheet_saved'));
       }
       if(query.has('start')){
         try{const clean=new URL(location.href);clean.searchParams.delete('start');history.replaceState(null,'',clean.href)}catch(_){}
@@ -269,8 +296,8 @@
       function eventUrl(hash){
         const adEdition = query.get('edition') === 'ad' ||
           (query.get('utm_source') === 'facebook' && query.get('utm_medium') === 'paid_social');
-        const url=new URL(adEdition ? 'ad.html' : './',window.location.href);
-        if(adEdition) url.searchParams.set('edition','ad');
+        const url=new URL(familyWarmup ? 'family-challenge.html' : adEdition ? 'ad.html' : './',window.location.href);
+        if(adEdition && !familyWarmup) url.searchParams.set('edition','ad');
         ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad'].forEach(k=>{
           const v=query.get(k)||get(localStorage,'camp1226_'+k);
           if(v)url.searchParams.set(k,v);
@@ -279,6 +306,11 @@
         url.searchParams.set('from_quiz','1');
         if(hash)url.hash=hash;
         return url.href;
+      }
+      if (familyWarmup) {
+        card.querySelector('.intro-disclosure').textContent = '三題自由參加，也可以直接回到活動頁報名。';
+        card.querySelector('.smallnote').textContent = '答完看看你們的親子小約定';
+        saveMessage.hidden = true;
       }
       byId('introEventLink').href=eventUrl('');
       byId('eventLink').href=eventUrl('');
@@ -294,7 +326,7 @@
 
       async function saveQuiz(){
   if(answers.length!==3||saving)return;
-  if(get(localStorage,'camp1226_quiz_sheet_saved')===quizId){
+  if(get(localStorage,quizKey('quiz_sheet_saved'))===quizId){
     saveMessage.textContent='🎉 三題答案已成功儲存！';saveRetry.hidden=true;return;
   }
   saving=true;saveMessage.textContent='正在確認問答資料是否已寫入…';saveRetry.hidden=true;
@@ -328,8 +360,8 @@
       catch(_){}
     }
     if(!found)throw Error('未確認寫入');
-    set(localStorage,'camp1226_quiz_saved',quizId);
-    set(localStorage,'camp1226_quiz_sheet_saved',quizId);
+    set(localStorage,quizKey('quiz_saved'),quizId);
+    set(localStorage,quizKey('quiz_sheet_saved'),quizId);
     saveMessage.textContent='🎉 三題答案已成功儲存，感謝您！';
     saveMessage.className='save-message';saveRetry.hidden=true;
   }catch(e){
@@ -360,7 +392,7 @@ function openQuiz(){
           b.addEventListener('click',()=>{
             if(!started){started=true;pixel('ParentQuizStart')}
             answers.push(i);
-            set(localStorage,'camp1226_quiz_answers',JSON.stringify(answers));
+            set(localStorage,quizKey('quiz_answers'),JSON.stringify(answers));
             render();
           });
           options.appendChild(b);
@@ -370,28 +402,35 @@ function openQuiz(){
       function showResult(){
         quiz.hidden=true;result.setAttribute('aria-hidden','false');
         // 第三題決定最想培養的能力，第一題與第二題也納入結果說明。
+        if (familyWarmup) {
+          const picks = questions.map((q, i) => q.options[answers[i]]);
+          byId('resultTitle').textContent = '我們的小約定';
+          byId('resultSummary').textContent = '這星期試試「' + picks[0] + '」。';
+          byId('resultTip').textContent = '一起看影片時，問問孩子「' + picks[1] + '」，再用「' + picks[2] + '」幫他加油。';
+        } else {
         const o=outcomes[answers[2]];
         const pain=questions[0].options[answers[0]];
         const approach=questions[1].options[answers[1]];
         byId('resultTitle').textContent=o.title;
         byId('resultSummary').textContent='您提到的困擾是「'+pain+'」；平常的做法是「'+approach+'」。'+o.summary;
         byId('resultTip').textContent=o.tip;
+        }
         byId('resultActions').hidden=afterSignup;
         byId('afterSignupLink').hidden=!afterSignup;
         if(afterSignup)byId('afterSignupLink').textContent='感謝完成問答・返回活動網站 ›';
         if(!complete){complete=true;pixel('ParentQuizComplete')}
-        saveQuiz();
+        if (!familyWarmup) saveQuiz();
         result.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       }
       back.addEventListener('click',()=>{
-        if(answers.length){answers.pop();set(localStorage,'camp1226_quiz_answers',JSON.stringify(answers));render()}
+        if(answers.length){answers.pop();set(localStorage,quizKey('quiz_answers'),JSON.stringify(answers));render()}
       });
       restart.addEventListener('click',()=>{
         answers=[];started=false;complete=false;quizId=uuid();
-        set(localStorage,'camp1226_last_quiz_id',quizId);
-        remove(localStorage,'camp1226_quiz_answers');
-        remove(localStorage,'camp1226_quiz_saved');
-        remove(localStorage,'camp1226_quiz_sheet_saved');
+        set(localStorage,quizKey('last_quiz_id'),quizId);
+        remove(localStorage,quizKey('quiz_answers'));
+        remove(localStorage,quizKey('quiz_saved'));
+        remove(localStorage,quizKey('quiz_sheet_saved'));
         saveRetry.hidden=true;
         render();
         quiz.scrollIntoView({block:'start',behavior:'smooth'});
