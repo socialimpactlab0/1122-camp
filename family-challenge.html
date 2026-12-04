@@ -223,6 +223,15 @@ const cap=await jsonp({action:'registrationConfig1226'},10500);
 if(!cap||cap.ok!==true||cap.eventId!==EVENT_ID||cap.eventDate!=='2026-12-26'||cap.manualControl!==true){setState(false);return;}
 const st=await jsonp({action:'registrationStatus1226'});
 if(!st||st.ok!==true||st.eventId!==EVENT_ID||st.manualControl!==true||typeof st.full!=='boolean'){setState(false);return;}
+const sessionSelect = form.elements.campSession;
+for (const option of sessionSelect.options) {
+  if (!option.value) continue;
+  const closed = st.sessions && st.sessions[option.value] === false;
+  if (!option.dataset.originalLabel) option.dataset.originalLabel = option.textContent;
+  option.disabled = Boolean(closed);
+  option.textContent = option.dataset.originalLabel + (closed ? '（暫停報名）' : '');
+  if (closed && option.selected) sessionSelect.value = '';
+}
 setState(true,st.full);
 if(!st.full&&!sessionStorage.getItem('camp1226_visit_recorded')){
 fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams({...base,action:'visit1226'})}).then(()=>sessionStorage.setItem('camp1226_visit_recorded','1')).catch(()=>{});
