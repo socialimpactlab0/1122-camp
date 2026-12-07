@@ -286,8 +286,7 @@
       }
       const utm={};
       ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'].forEach(k=>{
-        utm[k]=query.get(k)||get(localStorage,'camp1226_'+k)||'';
-        if(query.has(k))set(localStorage,'camp1226_'+k,query.get(k));
+        utm[k]=query.get(k)||'';
       });
       const adSource=query.get('ad')||utm.utm_content||utm.utm_campaign||utm.utm_source||'direct';
 
@@ -300,11 +299,11 @@
         const familyPage = edition === 'reminder' ? 'reminder.html' : 'family-challenge.html';
         const url=new URL(familyWarmup ? familyPage : adEdition ? 'ad.html' : './',window.location.href);
         if(adEdition && !familyWarmup) url.searchParams.set('edition','ad');
-        ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad'].forEach(k=>{
-          const v=query.get(k)||get(localStorage,'camp1226_'+k);
+        ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad','adSource'].forEach(k=>{
+          const v=query.get(k);
           if(v)url.searchParams.set(k,v);
         });
-        if(!url.searchParams.has('utm_source'))url.searchParams.set('utm_source','quiz');
+        if(!url.searchParams.has('utm_source')&&!url.searchParams.has('adSource')&&!url.searchParams.has('fbclid'))url.searchParams.set('utm_source','quiz');
         url.searchParams.set('from_quiz','1');
         if(hash)url.hash=hash;
         return url.href;

@@ -205,8 +205,21 @@ function uuid(){if(crypto&&crypto.randomUUID)return crypto.randomUUID();return S
 function getStore(store,key){try{let v=store.getItem(key);if(!v){v=uuid();store.setItem(key,v)}return v}catch(e){return uuid()}}
 const visitor=getStore(localStorage,'camp1226_visitor_id'),session=getStore(sessionStorage,'camp1226_session_id');
 const fields=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'];
-const base={eventId:EVENT_ID,pageUrl:location.href,visitor_id:visitor,session_id:session,adSource:q.get('utm_source')||q.get('adSource')||'direct'};
+const source=(q.get('utm_source')||q.get('adSource')||'').trim().toLowerCase();
+const paid=/^(facebook|fb|meta)$/.test(source) && (q.get('utm_medium')||'').toLowerCase()==='paid_social';
+const adSource=paid?'facebook_ads':
+  /^(line|volunteer|qrcode)$/.test(source)?source:
+  q.get('fbclid')||/^(facebook|fb|meta)$/.test(source)?'facebook_unknown':
+  source||(q.get('from_quiz')==='1'?'quiz':'direct');
+const base={eventId:EVENT_ID,pageUrl:location.href,visitor_id:visitor,session_id:session,adSource};
 fields.forEach(k=>base[k]=q.get(k)||'');
+// Carry this visit's tags through the quiz without borrowing another visit's tags.
+document.querySelectorAll('a[href*="quiz.html"]').forEach(link=>{
+  const url=new URL(link.href);
+  if(url.origin!==location.origin)return;
+  for(const key of [...fields,'ad','adSource'])if(q.get(key))url.searchParams.set(key,q.get(key));
+  link.href=url.href;
+});
 function jsonp(params,timeout=8500){return new Promise((resolve,reject)=>{
 const cb='camp1226_cb_'+Date.now()+'_'+Math.floor(Math.random()*100000);
 const script=document.createElement('script');let timer,done=false;
@@ -266,7 +279,7 @@ if(!/^09\d{8}$/.test((data.phone||'').trim())){resultMsg('請輸入09開頭的10
 busy=true;send.disabled=true;send.textContent='正在確認報名…';resultMsg('資料送出中，請稍候，不要關閉網頁。',true);
 const sessionLabel=form.elements.campSession.selectedOptions[0].textContent.trim();
 const note='【場次】'+sessionLabel+(data.note?'\n'+data.note:'');
-const payload={...base,...data,note,eventId:EVENT_ID,action:'register1226',clientRecordId:token};
+const payload={...data,...base,note,eventId:EVENT_ID,action:'register1226',clientRecordId:token};
  
 try{
 try{await fetch(ENDPOINT,{method:'POST',mode:'no-cors',body:new URLSearchParams(payload)});}catch(e){}
