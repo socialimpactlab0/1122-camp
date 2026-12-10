@@ -205,7 +205,7 @@
       // 12/26 三題答案寫入獨立 Sheet，報名後可依匿名識別碼連結。
       const GAS_WEB_APP_URL='https://script.google.com/macros/s/AKfycbzQ3t-2gBDw4DbXtLt2OEB4kLtCL2yc5tjpCf3jMze7tl1hNodASZzkAYfQHrkXNIl1/exec';
       const edition = new URLSearchParams(location.search).get('edition');
-      const familyWarmup = ['family', 'reminder', 'live'].includes(edition);
+      const familyWarmup = ['family', 'reminder', 'live', 'dad'].includes(edition);
       const questions = familyWarmup ? [
   {
     "title": "孩子說「我自己來！」，你想陪他先試哪件事？",
@@ -296,7 +296,7 @@
       function eventUrl(hash){
         const adEdition = query.get('edition') === 'ad' ||
           (query.get('utm_source') === 'facebook' && query.get('utm_medium') === 'paid_social');
-        const familyPage = { live: 'live.html', reminder: 'reminder.html' }[edition] || 'family-challenge.html';
+        const familyPage = { dad: 'dad.html', live: 'live.html', reminder: 'reminder.html' }[edition] || 'family-challenge.html';
         const url=new URL(familyWarmup ? familyPage : adEdition ? 'ad.html' : './',window.location.href);
         if(adEdition && !familyWarmup) url.searchParams.set('edition','ad');
         ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','ad','adSource'].forEach(k=>{
