@@ -212,13 +212,8 @@
         <span data-map-art="heart"></span>
       </div>
     </section>
-    <div class="preview-bar" id="previewBar" hidden>測試期間｜現在可以填答並寫入測試資料，11/20 將自動清除測試答案</div>
-    <section class="panel locked" id="lockedPanel" hidden aria-label="問卷開放日期">
-      <div class="calendar map-calendar-art" data-map-art="flag" aria-hidden="true"></div>
-      <h2 id="lockedTitle">測試已結束，正式問卷即將開放！</h2>
-      <p id="lockedDescription">12/25（五）、12/26（六）活動結束後，歡迎家長與孩子分享真實感受。</p>
-      <p class="small">主辦單位：社團法人法輪大法學會・臺灣自媒體應用科技學會</p>
-    </section>
+    <div class="preview-bar" id="previewBar" hidden>預覽模式</div>
+    
     <section class="panel" id="choosePanel" hidden aria-label="選擇家長或孩子">
       <span class="section-kicker">START · 選擇你的身分</span>
       <h2>今天換誰來開始冒險？</h2>
@@ -454,27 +449,14 @@
   <script>
   (function(){
     'use strict';
-    // 保留原有問卷開放狀態。
-    // GAS 後端也須部署相同日期規則，以防變更裝置時間繞過限制。
-    function taipeiNowText(){
-      const parts=new Intl.DateTimeFormat('en-US',{
-        timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',
-        hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-      }).formatToParts(new Date());
-      const m={};parts.forEach(p=>{if(p.type!=='literal')m[p.type]=p.value});
-      return m.year+'-'+m.month+'-'+m.day+' '+m.hour+':'+m.minute;
-    }
-    const taipeiNow=taipeiNowText();
-    const SURVEY_PHASE=taipeiNow<'2026-11-20 00:00'?'test':
-      (taipeiNow<'2026-11-22 16:00'?'closed':'live');
-    const SURVEY_LIVE=SURVEY_PHASE!=='closed';
+    // 正式問卷全天開放。
     const GAS_WEB_APP_URL='https://script.google.com/macros/s/AKfycbzQ3t-2gBDw4DbXtLt2OEB4kLtCL2yc5tjpCf3jMze7tl1hNodASZzkAYfQHrkXNIl1/exec';
     const previewRequested=new URLSearchParams(location.search).get('preview')==='1';
-    const preview=SURVEY_PHASE==='test'&&previewRequested;
+    const preview=previewRequested;
     const $=id=>document.getElementById(id);
     window.paint1122SurveyArt(document);
     function setFinishMapArt(kind){$('finishEmoji').dataset.mapArt=kind;window.paint1122SurveyArt($('finishEmoji'));}
-    const panels=['lockedPanel','choosePanel','questionPanel','commentPanel','finishPanel'];
+    const panels=['choosePanel','questionPanel','commentPanel','finishPanel'];
     const q={
       parent:[
         {kicker:'今天的整體感受',title:'今天這場活動，你喜歡嗎？',options:[['😍','非常喜歡'],['😊','很不錯'],['😐','普通'],['🙁','有待改善']]},
@@ -544,15 +526,9 @@
     }
     const sameDeviceFamily=familyId();
     function show(id){panels.forEach(p=>$(p).hidden=p!==id);window.scrollTo({top:0,behavior:'instant'});}
-    if(!SURVEY_LIVE|| (previewRequested&&SURVEY_PHASE!=='test')){
-      show('lockedPanel');
-      if(SURVEY_PHASE==='live'&&previewRequested){
-        $('lockedTitle').textContent='測試入口已停用';
-        $('lockedDescription').textContent='活動後問卷已正式開放。請使用不含 ?preview=1 的正式問卷網址或現場 QR Code 填答。';
-      }
-    } else {
+    {
       show('choosePanel');
-      $('previewBar').hidden=SURVEY_PHASE!=='test';
+      $('previewBar').hidden=!preview;
       if(preview)$('previewBar').textContent='純畫面預覽｜此次不會寫入 Google Sheet；請使用不含 ?preview=1 的正式網址做資料寫入測試。';
     }
     function begin(nextRole){
@@ -739,7 +715,7 @@
       finally{clearTimeout(timer)}
     }
     async function saveFeedback(){
-      if(preview||!SURVEY_LIVE||saving)return;
+      if(preview||saving)return;
       saving=true;$('retrySubmit').hidden=true;
       $('saveConfirm').className='confirm';$('saveConfirm').textContent='正在傳送您的回饋並確認存檔…';
       const u=new URLSearchParams(location.search);
@@ -790,7 +766,7 @@
           return false;
         })();
         // [v2] B) 安全網（沿用原版做法）：POST 超過 2 秒仍沒回應、或結果不明時，才開始用 surveyId 查 Sheet。
-        //      POST 很快回來時完全不查詢，減少 16:30 尖峰時的 GAS 執行次數。
+        //      POST 很快回來時完全不查詢，減少 尖峰時的 GAS 執行次數。
         const checking=(async()=>{
           await Promise.race([sleep(2000),checkWake]);
           for(const wait of [0,700,900,1100,1300,1500,1500,1500]){
@@ -819,7 +795,7 @@
         const seconds=((Date.now()-startedAt)/1000).toFixed(1);
         $('saveConfirm').textContent='✅ 已收到你的回饋，資料成功儲存。感謝參與！'+
           // 測試期間顯示確認秒數與方式，方便用手機比較新舊版；正式期不顯示。
-          (SURVEY_PHASE==='test'?'（測試：'+seconds+' 秒確認'+(outcome==='check'?'，經查詢確認':'')+'）':'');
+          '';
         $('saveConfirm').className='confirm';
         completedRoles.add(role);
         updateCompletionScreen();
