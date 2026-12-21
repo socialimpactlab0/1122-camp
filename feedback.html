@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff9f0">
-  <title>11/22 親子成長冒險地圖｜活動回饋小遊戲</title>
+  <title>12/25、12/26 親子成長冒險地圖｜活動回饋小遊戲</title>
   <meta name="description" content="家長挑戰 5 站、孩子挑戰 3 站，沿著親子成長冒險地圖集章，完成後解鎖專屬親子回憶卡。">
   <meta name="robots" content="noindex,nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -198,10 +198,10 @@
   <div class="wrap">
     <header>
       <span class="brand">🌿 從神韻看見自律之美</span>
-      <span class="event-date">11/22 台南親子活動</span>
+      <span class="event-date">12/25、12/26 台南親子活動</span>
     </header>
     <section class="hero">
-      <span class="bubble">🗺️ 11/22 親子成長冒險</span>
+      <span class="bubble">🗺️ 12/25、12/26 親子成長冒險</span>
       <h1>今天的美好，<span>一起收藏！</span></h1>
       <p>跟著地圖完成親子心情闖關，每答完一題就集一個章。家長 6 站＋孩子 3 站，最後解鎖你們的親子回憶卡！</p>
       <div class="deco map-art-strip" aria-hidden="true">
@@ -216,7 +216,7 @@
     <section class="panel locked" id="lockedPanel" hidden aria-label="問卷開放日期">
       <div class="calendar map-calendar-art" data-map-art="flag" aria-hidden="true"></div>
       <h2 id="lockedTitle">測試已結束，正式問卷即將開放！</h2>
-      <p id="lockedDescription">11/20 起停止測試。11/22（日）16:00 起開放填答，歡迎家長與孩子分享真實感受。</p>
+      <p id="lockedDescription">12/25（五）、12/26（六）活動結束後，歡迎家長與孩子分享真實感受。</p>
       <p class="small">主辦單位：社團法人法輪大法學會・臺灣自媒體應用科技學會</p>
     </section>
     <section class="panel" id="choosePanel" hidden aria-label="選擇家長或孩子">
@@ -274,13 +274,13 @@
     <section class="panel" id="finishPanel" hidden aria-label="回饋完成">
       <div class="finish"><div class="finish-badge" id="finishEmoji" data-map-art="gift" aria-hidden="true"></div><span class="section-kicker">ADVENTURE COMPLETE · 集章成功</span><h2 id="finishTitle">謝謝你，今天的心情收到了！</h2><p id="finishText">你的分享，將幫助下一場親子活動更加精彩。</p><div class="confirm" id="saveConfirm" role="status" aria-live="polite"></div>
       <section id="memoryCard" class="memory-card" hidden aria-label="我們家的親子回憶卡">
-        <div class="memory-top"><span>🌟 11/22 親子成長回憶</span><strong>我們家的冒險紀錄</strong><small>家長與孩子的真實心情，值得好好收藏</small></div>
+        <div class="memory-top"><span>🌟 12/25、12/26 親子成長回憶</span><strong>我們家的冒險紀錄</strong><small>家長與孩子的真實心情，值得好好收藏</small></div>
         <div class="memory-grid" id="memoryGrid"></div>
         <div class="memory-foot">💌 這張卡片如實整理剛才的回答，沒有好壞之分。歡迎截圖留作紀念！</div>
       </section>
       <div class="finish-actions"><button type="button" class="btn wide" id="anotherRole">👨‍👩‍👧 換家人來分享</button><button type="button" class="btn ghost wide" id="retrySubmit" hidden>重新確認儲存</button></div></div>
     </section>
-    <footer>11/22「從神韻看見自律之美」親子活動 · 感謝每一位參與者的分享</footer>
+    <footer>12/25、12/26「從神韻看見自律之美」親子活動 · 感謝每一位參與者的分享</footer>
   </div>
   <script>
   // 手繪圖案直接取自本專案 map.html 的相同 SVG 畫法，無需下載圖檔。
@@ -454,7 +454,7 @@
   <script>
   (function(){
     'use strict';
-    // 使用臺灣時間決定：11/19 前可測試入表、11/20～11/22 16:00 關閉、16:00 正式開放。
+    // 保留原有問卷開放狀態。
     // GAS 後端也須部署相同日期規則，以防變更裝置時間繞過限制。
     function taipeiNowText(){
       const parts=new Intl.DateTimeFormat('en-US',{
@@ -818,7 +818,7 @@
         roleResponses[submittedRole]=submittedAnswers;
         const seconds=((Date.now()-startedAt)/1000).toFixed(1);
         $('saveConfirm').textContent='✅ 已收到你的回饋，資料成功儲存。感謝參與！'+
-          // 測試期間顯示確認秒數與方式，方便用手機比較新舊版；11/22 正式期不顯示。
+          // 測試期間顯示確認秒數與方式，方便用手機比較新舊版；正式期不顯示。
           (SURVEY_PHASE==='test'?'（測試：'+seconds+' 秒確認'+(outcome==='check'?'，經查詢確認':'')+'）':'');
         $('saveConfirm').className='confirm';
         completedRoles.add(role);
