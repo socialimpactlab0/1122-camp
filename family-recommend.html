@@ -12,14 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet" />
 
   <title>我自己來！陪孩子把說好的事做到｜台南免費親子自律活動</title>
-  <meta name="description" content="和孩子一起看神韻藝術家的練習故事、組隊搶答，再選一件回家想練習的小事。12/25 永康、12/26 東區，國小一至六年級親子免費，報名任選一場。" />
+  <meta name="description" content="和孩子一起看神韻藝術家的練習故事、組隊搶答，再選一件回家想練習的小事。12/25 永康場已額滿，12/26 東區場開放報名中，國小一至六年級親子免費。" />
 
 
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:title" content="我自己來！陪孩子把說好的事做到｜台南免費親子自律活動" />
-  <meta property="og:description" content="和孩子一起看神韻藝術家的練習故事、組隊搶答，再選一件回家想練習的小事。12/25 永康、12/26 東區，國小一至六年級親子免費，報名任選一場。" />
+  <meta property="og:description" content="和孩子一起看神韻藝術家的練習故事、組隊搶答，再選一件回家想練習的小事。12/25 永康場已額滿，12/26 東區場開放報名中，國小一至六年級親子免費。" />
   <meta property="og:url" content="https://socialimpactlab0.github.io/1122-camp/family-recommend.html" />
   <meta property="og:image" content="https://socialimpactlab0.github.io/1122-camp/images/1122-hero-photo.jpg" />
   <meta property="og:image:secure_url" content="https://socialimpactlab0.github.io/1122-camp/images/1122-hero-photo.jpg" />
@@ -2528,8 +2528,8 @@
 
           <div class="hero-proof">
             <ul class="hero-proof-list">
-              <li class="hero-location">📍 臺南兩場，報名時擇一參加</li>
-              <li>12/25（五）永康大橋里・12/26（六）東區德光里</li><li>兩場皆為 13:30 報到・14:00–16:30</li>
+              <li class="hero-location">📍 永康場已額滿，東區場開放報名中</li>
+              <li>12/25（五）永康大橋里（已額滿）</li><li>12/26（六）東區德光里（報名中）</li><li>兩場皆為 13:30 報到・14:00–16:30</li>
               <li>國小 1～6 年級，需父母陪同・免費參加</li>
             </ul>
           </div>
@@ -2654,7 +2654,7 @@
           </div>
 
           <div class="small">
-            12/25（五）永康大橋里活動中心・大橋三街230號<br>
+            12/25（五）永康大橋里活動中心・大橋三街230號（已額滿）<br>
             洽詢郭小姐 0953-056-201<br>
             12/26（六）東區德光里活動中心・崇德路111號<br>
             洽詢蔡小姐 0918-055-582<br>
@@ -2665,7 +2665,7 @@
         <form class="form-box" id="signupForm">
           <input type="hidden" id="adSource" value="">
           <div class="signup-push">
-            <strong>永康、東區兩場免費參加，報名時任選一場。報名成功後，活動前會再通知。</strong>
+            <strong>12/25 永康場已額滿，12/26 東區德光里場仍開放免費報名。報名成功後，活動前會再通知。</strong>
             <p>本活動免費參加，孩子需由父母陪同。表單約1分鐘完成，請確認所選場次當天13:30報到、14:00–16:30可親子同行後再送出。</p>
           </div>
           <h2 class="form-box-title">填寫報名資料</h2>
@@ -3024,7 +3024,7 @@ openForm.hidden=full;fullNotice.hidden=!full;
 if(!full)fullSuccess.hidden=true;
 if(!enabled){readiness.textContent='報名系統正在準備中，請洽各場聯絡人。';send.textContent='線上報名準備中';}
 else if(full){readiness.textContent='線上報名目前已暫停受理，請電話洽詢。';send.textContent='線上報名暫停・電話洽詢';}
-else{readiness.textContent='兩場共用報名表已開放，歡迎填寫。';send.textContent='送出免費報名';}
+else{readiness.textContent='德光里場開放報名中，歡迎填寫。';send.textContent='送出免費報名';}
 }
 async function refresh(){
 try{
@@ -3038,7 +3038,7 @@ for (const option of sessionSelect.options) {
   const closed = st.sessions && st.sessions[option.value] === false;
   if (!option.dataset.originalLabel) option.dataset.originalLabel = option.textContent;
   option.disabled = Boolean(closed);
-  option.textContent = option.dataset.originalLabel + (closed ? '（暫停報名）' : '');
+  option.textContent = option.dataset.originalLabel + (closed ? (option.value === '1225' ? '（已額滿）' : '（暫停報名）') : '');
   if (closed && option.selected) sessionSelect.value = '';
 }
 setState(true,st.full);

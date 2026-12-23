@@ -2488,13 +2488,13 @@
             <span>親子同行</span>
             <span>互動搶答與積分</span>
             <span>有精美禮物・人人有獎</span>
-            <span>永康大橋里 35 組（70 人）、東區德光里 40 組（80 人），免費報名</span>
+            <span>12/25 永康場已額滿；12/26 東區德光里 40 組（80 人），免費報名</span>
           </div>
 
           <div class="hero-proof">
             <ul class="hero-proof-list">
-              <li class="hero-location">📍 臺南兩場，報名時擇一參加</li>
-              <li>12/25（五）永康大橋里・12/26（六）東區德光里</li><li>兩場皆為 13:30 報到・14:00–16:30</li>
+              <li class="hero-location">📍 永康場已額滿，東區場開放報名中</li>
+              <li>12/25（五）永康大橋里（已額滿）</li><li>12/26（六）東區德光里（報名中）</li><li>兩場皆為 13:30 報到・14:00–16:30</li>
               <li>國小 1～6 年級，需父母陪同・免費參加</li>
             </ul>
           </div>
@@ -2586,7 +2586,7 @@
           </div>
 
           <div class="small">
-            12/25（五）永康大橋里活動中心・大橋三街230號<br>
+            12/25（五）永康大橋里活動中心・大橋三街230號（已額滿）<br>
             洽詢郭小姐 0953-056-201<br>
             12/26（六）東區德光里活動中心・崇德路111號<br>
             洽詢蔡小姐 0918-055-582<br>
@@ -2597,7 +2597,7 @@
         <form class="form-box" id="signupForm">
           <input type="hidden" id="adSource" value="">
           <div class="signup-push">
-            <strong>永康大橋里 35 組（70 人）、東區德光里 40 組（80 人），免費報名，成功後活動前會再通知。</strong>
+            <strong>12/25 永康場已額滿，12/26 東區德光里場仍開放免費報名。報名成功後，活動前會再通知。</strong>
             <p>本活動免費參加，孩子需由父母陪同。表單約1分鐘完成，請確認所選場次當天13:30報到、14:00–16:30可親子同行後再送出。</p>
           </div>
           <h2 class="form-box-title">填寫報名資料</h2>
@@ -2956,7 +2956,7 @@ openForm.hidden=full;fullNotice.hidden=!full;
 if(!full)fullSuccess.hidden=true;
 if(!enabled){readiness.textContent='報名系統正在準備中，請洽各場聯絡人。';send.textContent='線上報名準備中';}
 else if(full){readiness.textContent='線上報名目前已暫停受理，請電話洽詢。';send.textContent='線上報名暫停・電話洽詢';}
-else{readiness.textContent='兩場共用報名表已開放，歡迎填寫。';send.textContent='送出免費報名';}
+else{readiness.textContent='德光里場開放報名中，歡迎填寫。';send.textContent='送出免費報名';}
 }
 async function refresh(){
 try{
@@ -2970,7 +2970,7 @@ for (const option of sessionSelect.options) {
   const closed = st.sessions && st.sessions[option.value] === false;
   if (!option.dataset.originalLabel) option.dataset.originalLabel = option.textContent;
   option.disabled = Boolean(closed);
-  option.textContent = option.dataset.originalLabel + (closed ? '（暫停報名）' : '');
+  option.textContent = option.dataset.originalLabel + (closed ? (option.value === '1225' ? '（已額滿）' : '（暫停報名）') : '');
   if (closed && option.selected) sessionSelect.value = '';
 }
 setState(true,st.full);
