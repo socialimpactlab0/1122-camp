@@ -182,6 +182,13 @@
       .memory-item{padding:10px 8px}
       .memory-item-answer{font-size:13px}
     }
+    .bag-ask{margin:15px 0 18px;padding:18px;border:2px solid #f0cf9a;border-radius:19px;background:#fff6e4}
+    .bag-title{font-size:18px;line-height:1.5;color:#5b3a1e;margin-bottom:4px}
+    .bag-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .bag-btn{min-height:56px;padding:10px 6px;border:2px solid #edddc1;border-radius:15px;background:#fffdf8;color:var(--ink);font-size:16px;font-weight:800;box-shadow:0 4px 0 #f0e1c8}
+    .bag-btn span{display:block;font-size:26px;line-height:1.3}
+    .bag-btn.active{background:#fff0c9;border-color:#ff8a39}
+    @media(max-width:560px){.bag-ask{padding:14px}.bag-options{gap:8px}.bag-btn{font-size:15px;padding:10px 3px}}
     .future-contact{margin:15px 0 18px;padding:18px;border:2px solid #eacda7;border-radius:19px;background:linear-gradient(125deg,#fff8ea,#eff9eb)}
     .future-contact-title{font-size:17px;color:#69481f;margin-bottom:4px}
     .future-contact>label:not(.contact-consent){display:block;margin:12px 0 5px;font-weight:850;font-size:13px}
@@ -252,6 +259,15 @@
       <span class="section-kicker">BONUS · 可自由跳過</span>
       <h2>最後，還有一句話想告訴我們嗎？</h2>
       <p class="small">可以分享你最喜歡的地方，或下次希望改進的事。這題不填也沒關係！</p>
+      <div class="bag-ask" role="group" aria-labelledby="bagTitle">
+          <div class="bag-title" id="bagTitle">🎒 <strong>回家後，願不願意讓孩子試著自己整理書包？</strong></div>
+          <p class="small">點一個最接近的想法就好，不選也可以。</p>
+          <div class="bag-options">
+            <button type="button" class="bag-btn" data-bag="願意" aria-pressed="false"><span aria-hidden="true">😊</span>願意</button>
+            <button type="button" class="bag-btn" data-bag="想試試看" aria-pressed="false"><span aria-hidden="true">🌱</span>想試試看</button>
+            <button type="button" class="bag-btn" data-bag="還需要幫忙" aria-pressed="false"><span aria-hidden="true">🤝</span>還需要幫忙</button>
+          </div>
+      </div>
       <div class="future-contact" id="futureContactPanel" hidden>
           <div class="future-contact-title">💌 <strong>希望收到未來親子活動通知嗎？</strong></div>
           <p class="small">願意留下資料的家長可以填寫；不填、不勾選，也能完成問卷。</p>
@@ -263,7 +279,7 @@
           <p class="small">只有填寫姓名、電話並主動勾選同意，才會儲存聯絡資訊；與活動滿意度答案分開建檔。</p>
           <p class="contact-error" id="contactError" hidden role="alert"></p>
       </div>
-      <div class="comment"><label for="commentField">我的小建議（選填）</label><textarea id="commentField" maxlength="300" placeholder="例如：希望下次能有更多親子一起挑戰的小遊戲⋯⋯"></textarea><small>最多 300 字，請勿填寫姓名、電話等個資。</small></div>
+      <div class="comment"><label for="commentField">我的小建議（選填）</label><textarea id="commentField" maxlength="280" placeholder="例如：希望下次能有更多親子一起挑戰的小遊戲⋯⋯"></textarea><small>最多 280 字，請勿填寫姓名、電話等個資。</small></div>
       <div class="finish-actions"><button class="btn wide" type="button" id="parentSubmit">🎉 完成闖關，送出感受</button><button type="button" class="linkbtn" id="commentBack">← 返回上一關</button></div>
     </section>
     <section class="panel" id="finishPanel" hidden aria-label="回饋完成">
@@ -469,7 +485,7 @@
       child:[
         {kicker:'今天開不開心',title:'今天的活動，你覺得好玩嗎？',options:[['😄','很好玩'],['🙂','還不錯'],['😐','普通'],['🙁','不太好玩']]},
         {kicker:'你最喜歡的活動',title:'今天你最喜歡玩哪一個？',options:[['💡','趣味搶答'],['🎬','影片挑戰'],['🤝','親子互動'],['🎭','藝術欣賞']]},
-        {kicker:'帶回家的小小願望',title:'今天學到的事，你最想回家試試哪一項？',options:[['📵','少玩一點手機'],['🎯','專心做好一件事'],['💬','和爸媽多聊聊'],['🌈','還沒想好']]}
+        {kicker:'帶回家的小小願望',title:'今天學到的事，你最想回家試試哪一項？',options:[['📵','少玩一點手機'],['🎒','專心做好一件事，像是自己整理書包'],['💬','和爸媽多聊聊'],['🌈','還沒想好']]}
       ]
     };
     let role='', answers=[], step=0, surveyId='', contactId='', saving=false, answerLock=false;
@@ -494,6 +510,17 @@
         return backendFeedbackVersion==='new';
       }).finally(()=>{capabilityRequest=null});
       return capabilityRequest;
+    }
+    // 書包題（選填）：後台沒有這一題的欄位，答案以【自己整理書包：…】存在「補充建議」最前面，不影響其他題目。
+    let bagAnswer='';
+    const bagButtons=Array.from(document.querySelectorAll('.bag-btn'));
+    function setBag(value){
+      bagAnswer=value;
+      bagButtons.forEach(b=>{const on=b.dataset.bag===value;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    }
+    bagButtons.forEach(b=>b.addEventListener('click',()=>setBag(bagAnswer===b.dataset.bag?'':b.dataset.bag)));
+    function parentComment(){
+      return ((bagAnswer?'【自己整理書包：'+bagAnswer+'】':'')+$('commentField').value.trim()).slice(0,300);
     }
     function clearContactFields(){
       $('contactName').value='';$('contactPhone').value='';$('contactConsent').checked=false;$('contactError').hidden=true;
@@ -533,7 +560,7 @@
     }
     function begin(nextRole){
       role=nextRole;answers=[];step=0;surveyId=makeId();contactId=makeId();saving=false;answerLock=false;
-      $('commentField').value='';clearContactFields();$('retrySubmit').hidden=true;
+      $('commentField').value='';setBag('');clearContactFields();$('retrySubmit').hidden=true;
       renderQuestion();show('questionPanel');
     }
     $('parentButton').addEventListener('click',async()=>{
@@ -726,7 +753,7 @@
         answer4:role==='parent'?String(answers[3]):'',
         answer5:role==='parent'?String(answers[4]):'',
         answer6:role==='parent'&&q.parent.length===6?String(answers[5]):'',
-        comment:role==='parent'?$('commentField').value.trim().slice(0,300):'',
+        comment:role==='parent'?parentComment():'',
         pageUrl:location.origin+location.pathname,
         utm_source:u.get('utm_source')||'on_site_qr'
       };
